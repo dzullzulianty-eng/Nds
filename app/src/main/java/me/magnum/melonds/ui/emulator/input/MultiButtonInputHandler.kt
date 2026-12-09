@@ -5,6 +5,7 @@ import android.view.View
 import me.magnum.melonds.common.vibration.TouchVibrator
 import me.magnum.melonds.domain.model.Input
 import me.magnum.melonds.domain.model.Point
+import me.magnum.melonds.ui.common.view.CanvasControlView
 import kotlin.math.pow
 
 abstract class MultiButtonInputHandler(inputListener: IInputListener, enableHapticFeedback: Boolean, touchVibrator: TouchVibrator) : FeedbackInputHandler(inputListener, enableHapticFeedback, touchVibrator) {
@@ -64,6 +65,9 @@ abstract class MultiButtonInputHandler(inputListener: IInputListener, enableHapt
         pressedInputs.clear()
         pressedInputs.addAll(newPressedInputs)
 
+        // Keep the Canvas artwork synchronized with the exact input state.
+        (v as? CanvasControlView)?.setPressedInputs(pressedInputs)
+
         return true
     }
 
@@ -76,8 +80,7 @@ abstract class MultiButtonInputHandler(inputListener: IInputListener, enableHapt
             }
         }
 
-        // Each circle is placed on the side of each button, near the edge of the whole image. This allows for a margin of error and the circles also intersect, allowing
-        // multiple buttons to be pressed at the same time
+        // The hit regions deliberately retain the established four-way mapping.
         buttonCircles.add(ButtonCircle(pointToLocal(512f + 36f, 256f), radiusSquared, getRightInput()))
         buttonCircles.add(ButtonCircle(pointToLocal(256f, 512f + 36f), radiusSquared, getBottomInput()))
         buttonCircles.add(ButtonCircle(pointToLocal(256f, -36f), radiusSquared, getTopInput()))

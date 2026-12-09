@@ -418,8 +418,10 @@
     <string name="debug_3d_clear_magenta">Debug: clear 3D to magenta</string>
     <string name="debug_3d_clear_magenta_summary">If cracks turn magenta, they are coverage gaps. Debug only.</string>
     <string name="category_video">Video</string>
-    <string name="category_video_summary">Filter, threaded rendering, FPS counter</string>
+    <string name="category_video_summary">Upscaling type and level, 3D rendering resolution, FPS counter</string>
     <string name="filter">Filter</string>
+    <string name="upscaling_type">Upscaling type</string>
+    <string name="upscaling_level">Upscaling level</string>
     <string name="internal_resolution">3D rendering resolution</string>
     <string name="renderer">Renderer</string>
     <string name="dsi_camera_source">DSi camera source</string>
@@ -1004,16 +1006,23 @@
         <item>@string/video_internal_resolution_16x</item>
     </string-array>
 
+    <string-array name="video_upscaling_level_options">
+        <item>1× — Base 3D resolution</item>
+        <item>2× — Double 3D resolution</item>
+        <item>3× — Triple 3D resolution</item>
+        <item>4× — Quadruple 3D resolution</item>
+    </string-array>
+
     <string-array name="video_filtering_options">
-        <item>None</item>
-        <item>Linear</item>
-        <item>2xBR</item>
-        <item>HQ2X</item>
-        <item>HQ4X</item>
-        <item>Quilez</item>
-        <item>LCD</item>
-        <item>Scanlines</item>
-        <item>RetroArch (.slangp)</item>
+        <item>None — Pixel perfect</item>
+        <item>Linear — Bilinear smoothing</item>
+        <item>2xBR — Edge-aware 2× scaler</item>
+        <item>HQ2x — High-quality 2×</item>
+        <item>HQ4x — High-quality 4×</item>
+        <item>Quilez — Smooth pixel filtering</item>
+        <item>LCD — LCD pixel effect</item>
+        <item>Scanlines — CRT scanline effect</item>
+        <item>RetroArch shader (.slangp)</item>
     </string-array>
 
     <string-array name="video_vulkan_driver_mode_options">

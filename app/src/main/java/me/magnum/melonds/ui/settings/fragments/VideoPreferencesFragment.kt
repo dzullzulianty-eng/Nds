@@ -154,7 +154,8 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         val launchedInGame = requireActivity().intent.getBooleanExtra(SettingsActivity.KEY_IN_GAME, false)
         val rendererPreference = findPreference<InGameLockedListPreference>("video_renderer")!!
         val internalResolutionPreference = findPreference<InGameLockedListPreference>("video_internal_resolution")!!
-        listOf(rendererPreference, internalResolutionPreference).forEach {
+        val upscalingLevelPreference = findPreference<InGameLockedListPreference>("video_upscaling_level")!!
+        listOf(rendererPreference, internalResolutionPreference, upscalingLevelPreference).forEach {
             it.isInGameLocked = launchedInGame
             it.inGameLockedMessageRes = R.string.video_setting_cannot_change_ingame
         }
@@ -170,6 +171,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
 
         highResRendererPreferences.apply {
             add(internalResolutionPreference)
+            add(upscalingLevelPreference)
             add(findPreference("video_hacks_category")!!)
             add(findPreference("video_debug_3d_clear_magenta")!!)
         }

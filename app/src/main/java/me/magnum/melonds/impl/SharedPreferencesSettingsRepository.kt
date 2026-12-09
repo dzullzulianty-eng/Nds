@@ -178,6 +178,7 @@ class SharedPreferencesSettingsRepository(
         val filtering: VideoFiltering,
         val threadedRenderingEnabled: Boolean,
         val resolutionScaling: Int,
+        val upscalingLevel: Int,
         val rendererDebugToolsEnabled: Boolean,
         val rendererDebugBgObjEnabled: Boolean,
         val rendererDebugLatchTraceEnabled: Boolean,
@@ -201,23 +202,33 @@ class SharedPreferencesSettingsRepository(
         setDefaultMacAddressIfRequired()
         migrateDsiProfileIfRequired()
 
+        val coreRenderInputsBaseFlow = combine(
+            getVideoRenderer(),
+            getVideoFiltering(),
+            isThreadedRenderingEnabled(),
+            getVideoInternalResolutionScaling(),
+        ) { renderer, filtering, threadedRenderingEnabled, resolutionScaling ->
+            CoreRenderConfigurationInputs(
+                renderer = renderer,
+                filtering = filtering,
+                threadedRenderingEnabled = threadedRenderingEnabled,
+                resolutionScaling = resolutionScaling,
+                upscalingLevel = 1,
+                rendererDebugToolsEnabled = false,
+                rendererDebugBgObjEnabled = false,
+                rendererDebugLatchTraceEnabled = false,
+            )
+        }
+
+        val coreRenderInputsWithUpscalingFlow = combine(
+            coreRenderInputsBaseFlow,
+            getVideoUpscalingLevel(),
+        ) { coreInputs, upscalingLevel ->
+            coreInputs.copy(upscalingLevel = upscalingLevel)
+        }
+
         val coreRenderInputsFlow = combine(
-            combine(
-                getVideoRenderer(),
-                getVideoFiltering(),
-                isThreadedRenderingEnabled(),
-                getVideoInternalResolutionScaling(),
-            ) { renderer, filtering, threadedRenderingEnabled, resolutionScaling ->
-                CoreRenderConfigurationInputs(
-                    renderer,
-                    filtering,
-                    threadedRenderingEnabled,
-                    resolutionScaling,
-                    rendererDebugToolsEnabled = false,
-                    rendererDebugBgObjEnabled = false,
-                    rendererDebugLatchTraceEnabled = false,
-                )
-            },
+            coreRenderInputsWithUpscalingFlow,
             isRendererDebugToolsEnabled(),
         ) { coreInputs, rendererDebugToolsEnabled ->
             coreInputs.copy(rendererDebugToolsEnabled = rendererDebugToolsEnabled)
@@ -294,6 +305,7 @@ class SharedPreferencesSettingsRepository(
                 renderInputs.coverageFix.applyClamp,
                 renderInputs.coverageFix.debugClearMagenta,
                 if (effectiveFiltering == VideoFiltering.RETROARCH) retroArchShader else EmptyRetroArchShaderConfiguration,
+                upscalingLevel = renderInputs.core.upscalingLevel,
             )
         }.conflate().shareIn(preferencesCoroutineScope, SharingStarted.Lazily, replay = 1)
     }
@@ -863,6 +875,15 @@ class SharedPreferencesSettingsRepository(
         return getOrCreatePreferenceSharedFlow("video_internal_resolution") {
             val internalResolutionPreference = preferences.getString("video_internal_resolution", "1")!!
             internalResolutionPreference.toIntOrNull() ?: 1
+        }
+    }
+
+    override fun getVideoUpscalingLevel(): Flow<Int> {
+        return getOrCreatePreferenceSharedFlow("video_upscaling_level") {
+            preferences.getString("video_upscaling_level", "1")
+                ?.toIntOrNull()
+                ?.coerceIn(1, 4)
+                ?: 1
         }
     }
 

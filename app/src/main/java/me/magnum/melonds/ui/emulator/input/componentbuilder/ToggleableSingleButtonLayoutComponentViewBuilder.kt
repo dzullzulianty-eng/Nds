@@ -14,6 +14,13 @@ class ToggleableSingleButtonLayoutComponentViewBuilder(private val layoutCompone
             val drawables = getToggleableImageViewDrawables()
             enabledDrawable = drawables.first
             disabledDrawable = drawables.second
+            buttonLabel = when (layoutComponent) {
+                LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE -> "FF"
+                LayoutComponent.BUTTON_MICROPHONE_TOGGLE -> "MIC"
+                LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT -> "TOUCH"
+                else -> "BTN"
+            }
+            contentDescription = buttonLabel
         }
     }
 

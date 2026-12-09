@@ -56,6 +56,13 @@ jobs:
           rustup --version
           "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/clang" --version
 
+      - name: Run renderer configuration unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x ./gradlew
+          ./gradlew --no-daemon :app:testGitHubProdDebugUnitTest
+
       - name: Build unsigned debug APK
         shell: bash
         run: |

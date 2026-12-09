@@ -5,7 +5,6 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
@@ -20,7 +19,7 @@ import kotlin.math.min
  * The view deliberately remains a normal Android View: the existing input
  * handlers continue to own hit-testing, multi-touch and haptic feedback.
  */
-class CanvasControlView @JvmOverloads constructor(
+open class CanvasControlView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
 ) : View(context, attrs) {
@@ -72,7 +71,6 @@ class CanvasControlView @JvmOverloads constructor(
         typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD)
         setShadowLayer(dp(2f), 0f, dp(1f), Color.argb(180, 0, 0, 0))
     }
-    private val path = Path()
     private val rect = RectF()
 
     init {
